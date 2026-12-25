@@ -1,0 +1,349 @@
+@import 'tailwindcss';
+
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@theme {
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Cormorant Garamond', Georgia, serif;
+
+    --color-ink: #0a0a0b;      
+    --color-coal: #131315;     
+    --color-cream: #ece4d4;    
+    --color-muted: #8f887a;    
+    --color-gold: #c9a35c;     
+    --color-gold-light: #e8cd92;
+    --color-line: rgb(236 228 212 / 0.1); 
+}
+
+@layer components {
+    .container-x {
+        @apply mx-auto w-full max-w-6xl px-6 sm:px-10;
+    }
+    .btn-gold {
+        @apply inline-flex items-center gap-2 rounded-full bg-gold px-7 py-3.5 text-sm font-medium text-ink transition hover:bg-gold-light;
+    }
+    .btn-ghost {
+        @apply inline-flex items-center gap-2 rounded-full border border-cream/25 px-7 py-3.5 text-sm text-cream transition hover:border-gold hover:text-gold;
+    }
+    .nav-link {
+        @apply relative text-sm text-cream/70 transition hover:text-gold;
+    }
+    .nav-link::after {
+        content: '';
+        @apply absolute -bottom-1.5 left-0 h-px w-0 bg-gold transition-all duration-300;
+    }
+    .nav-link:hover::after,
+    .nav-link.is-active::after {
+        @apply w-full;
+    }
+    .nav-link.is-active {
+        @apply text-gold;
+    }
+    .section {
+    @apply py-28 sm:py-36;
+    }
+    .eyebrow {
+        @apply text-xs tracking-[0.3em] text-gold uppercase;
+    }
+    .section-title {
+        @apply mt-5 font-display text-5xl leading-[1.05] font-medium sm:text-6xl;
+    }
+    .sub-title {
+        @apply font-display text-3xl sm:text-4xl;
+    }
+    .card {
+        @apply rounded-2xl border border-line bg-coal/70 p-7 transition duration-500 hover:border-gold/30;
+    }
+    .tag {
+    @apply rounded-full border border-gold/25 px-3 py-1 text-xs text-gold/90;
+    }
+    .bullet {
+        @apply relative pl-6;
+    }
+    .bullet::before {
+        content: '';
+        @apply absolute top-[0.7em] left-0 h-1.5 w-1.5 rotate-45 bg-gold/70;
+    }
+    .project-row {
+        @apply grid grid-cols-[3rem_1fr_auto] items-center gap-6 border-b border-line py-9 transition-colors duration-500 hover:bg-gold/[0.03] md:grid-cols-[4rem_1fr_12rem_auto];
+    }
+    .arrow-circle {
+        @apply grid h-12 w-12 place-items-center rounded-full border border-line text-cream/60 transition duration-500 group-hover:-rotate-45 group-hover:border-gold group-hover:bg-gold group-hover:text-ink;
+    }
+    .timeline {
+    @apply relative space-y-14 border-l border-line pl-10;
+    }
+    .timeline-item {
+        @apply relative;
+    }
+    .timeline-item::before {
+        content: '';
+        @apply absolute top-1.5 -left-[2.82rem] h-3 w-3 rotate-45 border border-gold bg-ink;
+    }
+    .field-label {
+    @apply mb-2 block text-xs tracking-[0.2em] text-muted uppercase;
+    }
+    .field {
+        @apply w-full rounded-lg border border-line bg-ink/60 px-4 py-3 text-cream outline-none transition focus:border-gold/60 focus:ring-2 focus:ring-gold/20;
+    }
+    .field-error {
+        @apply mt-2 text-sm text-red-300;
+    }
+}
+
+/* ===== Reveal saat scroll ===== */
+.reveal {
+    opacity: 0;
+    transform: translateY(32px);
+    transition:
+        opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1),
+        transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: var(--delay, 0s);
+}
+
+.reveal.is-visible {
+    opacity: 1;
+    transform: none;
+}
+
+/* Hormati pengaturan "kurangi animasi" */
+@media (prefers-reduced-motion: reduce) {
+    .reveal {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+}
+
+/* ===== 1. Intro monogram ===== */
+#intro {
+    display: none;
+}
+.js #intro {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    background: var(--color-ink);
+    transition: opacity 0.8s ease, visibility 0.8s ease;
+}
+.intro-seen #intro,
+.is-ready #intro {
+    opacity: 0;
+    visibility: hidden;
+}
+.intro-circle {
+    fill: none;
+    stroke: var(--color-gold);
+    stroke-width: 1;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: intro-draw 1.4s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+.intro-text {
+    font-family: var(--font-display);
+    font-size: 44px;
+    fill: transparent;
+    stroke: var(--color-gold);
+    stroke-width: 0.6;
+    stroke-dasharray: 220;
+    stroke-dashoffset: 220;
+    animation:
+        intro-draw 1.6s 0.3s cubic-bezier(0.65, 0, 0.35, 1) forwards,
+        intro-fill 0.6s 1.5s ease forwards;
+}
+@keyframes intro-draw {
+    to { stroke-dashoffset: 0; }
+}
+@keyframes intro-fill {
+    to { fill: var(--color-gold); }
+}
+
+/* ===== 2. Teks Hero meluncur naik ===== */
+.line {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.1em; /* ruang untuk ekor huruf seperti g, p, y */
+    margin-bottom: -0.1em;
+}
+.line > span {
+    display: inline-block;
+}
+.js .line > span {
+    transform: translateY(110%);
+    transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0s);
+}
+.js .hero-fade {
+    opacity: 0;
+    transform: translateY(24px);
+    transition:
+        opacity 1.2s ease var(--d, 0s),
+        transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0s);
+}
+.js.is-ready .line > span,
+.js.is-ready .hero-fade {
+    opacity: 1;
+    transform: none;
+}
+
+/* ===== 3. Tekstur grain ===== */
+.grain {
+    position: fixed;
+    inset: -50%;
+    z-index: 45;
+    pointer-events: none;
+    opacity: 0.06;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation: grain 8s steps(10) infinite;
+}
+@keyframes grain {
+    0%, 100% { transform: translate(0, 0); }
+    20% { transform: translate(-5%, 3%); }
+    40% { transform: translate(3%, -5%); }
+    60% { transform: translate(-3%, 5%); }
+    80% { transform: translate(5%, -3%); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .grain { animation: none; }
+}
+
+/* ===== 6. Garis emas tergambar ===== */
+.draw-line {
+    height: 1px;
+    margin-bottom: 2.5rem;
+    background: linear-gradient(90deg, var(--color-gold), transparent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 1.6s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.draw-line.is-visible {
+    transform: scaleX(1);
+}
+.no-js .draw-line,
+html:not(.js) .draw-line {
+    transform: none;
+}
+
+/* ===== 7. Paragraf About menyala per kata ===== */
+.word-reveal .word {
+    transition: opacity 0.35s ease, color 0.35s ease;
+}
+.js .word-reveal .word {
+    opacity: 0.18;
+}
+.js .word-reveal .word.is-lit {
+    opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+    .js .word-reveal .word { opacity: 1; }
+}
+
+/* ===== 8. Outro sinematik ===== */
+.outro {
+    --p: 0; /* 0 = awal, 1 = penuh (diisi oleh JavaScript) */
+    --gap: 18vw; /* jarak tulisan dari tengah (versi foto) */
+    position: relative;
+    height: 260vh;
+}
+.outro-sticky {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow: hidden;
+}
+.outro-media {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(
+        calc((1 - var(--p)) * 27%) calc((1 - var(--p)) * 33%)
+        round calc((1 - var(--p)) * 28px)
+    );
+}
+.outro-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 30%;
+    transform: scale(calc(1.25 - var(--p) * 0.25));
+    filter: grayscale(calc((1 - var(--p)) * 0.7));
+}
+.outro-shade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgb(10 10 11 / 0.9), rgb(10 10 11 / 0.2) 55%, rgb(10 10 11 / 0.55));
+    opacity: calc(0.25 + var(--p) * 0.75);
+}
+.outro-word {
+    position: absolute;
+    top: 50%;
+    z-index: 1;
+    margin: 0;
+    font-size: clamp(2rem, 7vw, 8rem);
+    line-height: 1;
+    white-space: nowrap;
+    opacity: calc(1 - var(--p) * 2.5);
+}
+.outro-left {
+    right: calc(50% + var(--gap));
+    transform: translate(calc(var(--p) * -45vw), -50%);
+}
+.outro-right {
+    left: calc(50% + var(--gap));
+    transform: translate(calc(var(--p) * 45vw), -50%);
+}
+.outro-caption {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 12vh;
+    z-index: 1;
+    text-align: center;
+    font-size: 0.75rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--color-gold);
+    opacity: calc((var(--p) - 0.7) * 3.3);
+}
+
+/* Versi tanpa foto: portal emas yang membesar */
+.outro:has(.outro-portal) {
+    --gap: 22vmin;
+}
+.outro-portal {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: calc(32vmin + var(--p) * 230vmax);
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    border: 1px solid rgb(232 205 146 / calc(0.85 - var(--p) * 0.6));
+    box-shadow:
+        0 0 50px rgb(201 163 92 / 0.25),
+        inset 0 0 90px rgb(201 163 92 / calc(0.22 - var(--p) * 0.12));
+    background: radial-gradient(
+        circle,
+        rgb(232 205 146 / calc(0.16 * (1 - var(--p)))) 0%,
+        rgb(201 163 92 / calc(0.06 * (1 - var(--p)))) 45%,
+        transparent 70%
+    );
+}
+/* Cincin kedua yang berputar, memberi kesan "energi" */
+.outro-portal-spin {
+    position: absolute;
+    inset: -14px;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, transparent 0deg, rgb(232 205 146 / 0.9) 40deg, transparent 90deg,
+        transparent 180deg, rgb(201 163 92 / 0.6) 220deg, transparent 270deg);
+    -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
+    mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
+    opacity: calc(1 - var(--p) * 1.2);
+    animation: portal-spin 9s linear infinite;
+}
+@keyframes portal-spin {
+    to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .outro-portal-spin { animation: none; }
+}
